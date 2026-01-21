@@ -17,7 +17,6 @@ interface PrintConfigurationProps {
   onUpdate: (config: Partial<PrintConfig>) => void;
   disabled?: boolean;
 }
-
 const PrintConfiguration: React.FC<PrintConfigurationProps> = ({ 
   configuration, 
   onUpdate,
@@ -149,7 +148,7 @@ const PrintConfiguration: React.FC<PrintConfigurationProps> = ({
         </Label>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <Label className="text-xs text-muted-foreground">Width</Label>
+            <Label className="text-xs text-gray-500">Width</Label>
             <Input
               type="number"
               value={configuration.width}
@@ -158,7 +157,7 @@ const PrintConfiguration: React.FC<PrintConfigurationProps> = ({
             />
           </div>
           <div>
-            <Label className="text-xs text-muted-foreground">Height</Label>
+            <Label className="text-xs text-gray-500">Height</Label>
             <Input
               type="number"
               value={configuration.height}
@@ -176,19 +175,19 @@ const PrintConfiguration: React.FC<PrintConfigurationProps> = ({
           Scale
         </Label>
         <div className="flex items-center gap-3">
-          <Input
+          <input
             type="range"
             min={25}
             max={200}
             value={configuration.scale}
             onChange={(e) => onUpdate({ scale: parseInt(e.target.value) })}
-            className="flex-1"
+            className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
           />
           <span className="text-sm font-medium min-w-[50px] text-right">
             {configuration.scale}%
           </span>
         </div>
-        <div className="flex justify-between text-xs text-muted-foreground">
+        <div className="flex justify-between text-xs text-gray-500">
           <span>25%</span>
           <Button 
             variant="ghost" 

@@ -9,7 +9,8 @@ import {
   ChevronRight,
   Maximize2,
   RotateCw,
-  Download
+  Download,
+  Image
 } from 'lucide-react';
 import { UploadedDocument } from '@/context/PrintSessionContext';
 import { Button } from '@/components/ui/button';
@@ -33,11 +34,11 @@ const PDFStyleViewer: React.FC<PDFStyleViewerProps> = ({ document, compact = fal
   const getFileIcon = () => {
     switch (document.fileType) {
       case 'PDF':
-        return <FileText className="w-12 h-12 text-destructive" />;
+        return <FileText className="w-12 h-12 text-red-500" />;
       case 'IMAGE':
-        return <ImageIcon className="w-12 h-12 text-primary" />;
+        return <Image className="w-12 h-12 text-blue-500" />;
       case 'DOCX':
-        return <FileType className="w-12 h-12 text-primary" />;
+        return <FileType className="w-12 h-12 text-blue-600" />;
       default:
         return <FileText className="w-12 h-12" />;
     }
@@ -46,133 +47,128 @@ const PDFStyleViewer: React.FC<PDFStyleViewerProps> = ({ document, compact = fal
   const viewerHeight = compact ? '300px' : '450px';
 
   return (
-    <div className="bg-card rounded-xl border border-border overflow-hidden shadow-lg animate-fadeIn">
-      {/* Toolbar - PDF Reader Style */}
-      <div className="flex items-center justify-between bg-muted/80 px-3 py-2 border-b border-border">
+    <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-lg">
+      {/* Toolbar */}
+      <div className="flex items-center justify-between bg-gray-50 px-3 py-2 border-b border-gray-200">
         {/* Left: File info */}
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          <FileText className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-          <span className="text-sm font-medium truncate">{document.fileName}</span>
+          <FileText className="w-4 h-4 text-gray-500 flex-shrink-0" />
+          <span className="text-sm font-medium truncate text-gray-900">{document.fileName}</span>
         </div>
 
         {/* Center: Page navigation */}
-        <div className="flex items-center gap-1 mx-4">
-          <Button 
-            variant="ghost" 
-            size="icon"
-            className="h-8 w-8"
-            onClick={handlePrevPage}
-            disabled={currentPage <= 1}
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </Button>
-          <div className="flex items-center gap-1 px-2">
-            <input
-              type="number"
-              value={currentPage}
-              onChange={(e) => {
-                const page = parseInt(e.target.value);
-                if (page >= 1 && page <= document.pageCount) {
-                  setCurrentPage(page);
-                }
-              }}
-              className="w-10 h-7 text-center text-sm bg-background border border-border rounded"
-              min={1}
-              max={document.pageCount}
-            />
-            <span className="text-sm text-muted-foreground">/ {document.pageCount}</span>
+        {(document.fileType === 'PDF' || document.fileType === 'DOCX') && document.pageCount > 1 && (
+          <div className="flex items-center gap-1 mx-4">
+            <button
+              className="h-8 w-8 flex items-center justify-center hover:bg-gray-200 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+              onClick={handlePrevPage}
+              disabled={currentPage <= 1}
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <div className="flex items-center gap-1 px-2">
+              <input
+                type="number"
+                value={currentPage}
+                onChange={(e) => {
+                  const page = parseInt(e.target.value);
+                  if (page >= 1 && page <= document.pageCount) {
+                    setCurrentPage(page);
+                  }
+                }}
+                className="w-10 h-7 text-center text-sm bg-white border border-gray-300 rounded"
+                min={1}
+                max={document.pageCount}
+              />
+              <span className="text-sm text-gray-500">/ {document.pageCount}</span>
+            </div>
+            <button
+              className="h-8 w-8 flex items-center justify-center hover:bg-gray-200 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+              onClick={handleNextPage}
+              disabled={currentPage >= document.pageCount}
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
           </div>
-          <Button 
-            variant="ghost" 
-            size="icon"
-            className="h-8 w-8"
-            onClick={handleNextPage}
-            disabled={currentPage >= document.pageCount}
-          >
-            <ChevronRight className="w-4 h-4" />
-          </Button>
-        </div>
+        )}
 
         {/* Right: Zoom & tools */}
         <div className="flex items-center gap-1">
-          <Button 
-            variant="ghost" 
-            size="icon"
-            className="h-8 w-8"
+          <button
+            className="h-8 w-8 flex items-center justify-center hover:bg-gray-200 rounded disabled:opacity-50"
             onClick={handleZoomOut}
             disabled={zoom <= 50}
           >
             <ZoomOut className="w-4 h-4" />
-          </Button>
+          </button>
           <span className="text-xs font-medium w-12 text-center">{zoom}%</span>
-          <Button 
-            variant="ghost" 
-            size="icon"
-            className="h-8 w-8"
+          <button
+            className="h-8 w-8 flex items-center justify-center hover:bg-gray-200 rounded disabled:opacity-50"
             onClick={handleZoomIn}
             disabled={zoom >= 200}
           >
             <ZoomIn className="w-4 h-4" />
-          </Button>
-          
-          <div className="w-px h-5 bg-border mx-1" />
-          
-          <Button 
-            variant="ghost" 
-            size="icon"
-            className="h-8 w-8"
+          </button>
+          <div className="w-px h-5 bg-gray-300 mx-1" />
+          <button
+            className="h-8 w-8 flex items-center justify-center hover:bg-gray-200 rounded"
             onClick={handleRotate}
           >
             <RotateCw className="w-4 h-4" />
-          </Button>
+          </button>
         </div>
       </div>
 
-      {/* Document Viewport - iframe style */}
-      <div 
-        className="bg-muted/30 overflow-auto flex items-center justify-center p-4"
+      {/* Document Viewport */}
+      <div
+        className="bg-gray-100 overflow-hidden flex items-center justify-center p-4"
         style={{ height: viewerHeight }}
       >
         {document.filePreview ? (
           document.fileType === 'PDF' ? (
-            // Render PDF in iframe
-            <iframe
-                src={`${document.filePreview}#page=${currentPage}&zoom=${zoom}&toolbar=0&navpanes=0&scrollbar=0`}
-                className="w-full h-full rounded-lg shadow-2xl"
-                style={{ height: viewerHeight, width: '100%' }}
+            <div className="w-full h-full flex items-center justify-center">
+              <iframe
+                src={`${document.filePreview}#page=${currentPage}&zoom=${zoom}&toolbar=0`}
+                className="bg-white shadow-2xl rounded"
+                style={{
+                  width: `${zoom}%`,
+                  height: '100%',
+                  maxWidth: '100%',
+                  border: 'none'
+                }}
                 title={document.fileName}
-                scrolling="no"
               />
+            </div>
           ) : document.fileType === 'IMAGE' ? (
-            // Render image with zoom and rotation
-            <div 
-              className="bg-white shadow-2xl rounded-lg overflow-hidden flex items-center justify-center"
-              style={{ 
+            <div
+              className="flex items-center justify-center"
+              style={{
                 transform: `scale(${zoom / 100}) rotate(${rotation}deg)`,
                 transformOrigin: 'center center',
-                maxWidth: '100%',
-                maxHeight: '100%',
+                transition: 'transform 0.2s ease',
               }}
             >
-              <img 
-                src={document.filePreview} 
+              <img
+                src={document.filePreview}
                 alt={document.fileName}
-                className="max-w-full max-h-full object-contain"
-                style={{ maxHeight: viewerHeight }}
+                className="max-w-full max-h-full object-contain shadow-2xl rounded"
+                style={{
+                  maxHeight: `calc(${viewerHeight} - 2rem)`,
+                  maxWidth: '100%'
+                }}
               />
             </div>
           ) : (
-            // DOCX or other - show as embedded object
             <div className="w-full h-full bg-white rounded-lg shadow-2xl flex items-center justify-center">
               <div className="text-center p-8">
                 {getFileIcon()}
-                <p className="text-sm text-muted-foreground mt-4 font-medium">
+                <p className="text-sm text-gray-600 mt-4 font-medium">
                   {document.fileName}
                 </p>
-                <p className="text-xs text-muted-foreground mt-2">
+                <p className="text-xs text-gray-500 mt-2">
                   DOCX preview not available
                 </p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-gray-500">
                   {document.pageCount} page{document.pageCount > 1 ? 's' : ''}
                 </p>
               </div>
@@ -181,21 +177,21 @@ const PDFStyleViewer: React.FC<PDFStyleViewerProps> = ({ document, compact = fal
         ) : (
           <div className="text-center p-8 bg-white rounded-lg shadow-2xl">
             {getFileIcon()}
-            <p className="text-sm text-muted-foreground mt-4 font-medium">
+            <p className="text-sm text-gray-600 mt-4 font-medium">
               No preview available
             </p>
           </div>
         )}
       </div>
 
-      {/* Footer - File details */}
-      <div className="flex items-center justify-between bg-muted/50 px-4 py-2 text-xs text-muted-foreground border-t border-border">
+      {/* Footer */}
+      <div className="flex items-center justify-between bg-gray-50 px-4 py-2 text-xs text-gray-500 border-t border-gray-200">
         <div className="flex items-center gap-4">
           <span>{document.fileType}</span>
           <span>{document.pageCount} page{document.pageCount > 1 ? 's' : ''}</span>
           <span>{(document.fileSize / 1024).toFixed(1)} KB</span>
         </div>
-        <span className="text-primary font-medium">Page {currentPage}</span>
+        <span className="text-blue-600 font-medium">Page {currentPage}</span>
       </div>
     </div>
   );

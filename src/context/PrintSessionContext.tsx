@@ -233,44 +233,46 @@ export const PrintSessionProvider: React.FC<{ children: React.ReactNode }> = ({
   /* =======================
      UPDATE CONFIG
   ======================= */
-  const updateConfiguration = useCallback(
-    async (config: Partial<PrintConfiguration>) => {
-      if (!session) return;
+const updateConfiguration = useCallback(
+  async (config: Partial<PrintConfiguration>) => {
+    if (!session) return;
 
-      const updated = { ...session.configuration, ...config };
+    const updated = { ...session.configuration, ...config };
 
-      const sizes = {
-        A4: { w: 210, h: 297 },
-        A3: { w: 297, h: 420 },
-        A2: { w: 420, h: 594 },
-      };
+    const sizes = {
+      A4: { w: 210, h: 297 },
+      A3: { w: 297, h: 420 },
+      A2: { w: 420, h: 594 },
+    };
 
-      if (config.paperSize) {
-        updated.width = sizes[config.paperSize].w;
-        updated.height = sizes[config.paperSize].h;
-      }
+    if (config.paperSize) {
+      updated.width = sizes[config.paperSize].w;
+      updated.height = sizes[config.paperSize].h;
+    }
 
-      const basePrice =
-        updated.printMode === 'Color' ? 0.5 : 0.25;
+    // ✅ CORRECT PRICE LOGIC (₹)
+    const basePrice =
+      updated.printMode === 'Color' ? 3 : 1;
 
-      const amount =
-        (session.document?.pageCount || 1) *
-        basePrice *
-        updated.copies;
+    const amount =
+      (session.document?.pageCount || 1) *
+      basePrice *
+      updated.copies;
 
-      await supabase
-        .from('print_sessions')
-        .update({ payment_amount: amount })
-        .eq('id', session.dbId);
+    await supabase
+      .from('print_sessions')
+      .update({ payment_amount: amount })
+      .eq('id', session.dbId);
 
-      setSession({
-        ...session,
-        configuration: updated,
-        paymentAmount: amount,
-      });
-    },
-    [session]
-  );
+    setSession({
+      ...session,
+      configuration: updated,
+      paymentAmount: amount,
+    });
+  },
+  [session]
+);
+
 
   /* =======================
      PAYMENT CONFIRM
